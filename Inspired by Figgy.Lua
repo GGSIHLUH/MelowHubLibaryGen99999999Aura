@@ -174,9 +174,15 @@ local function placeMenu(menu, anchor, w, h)
 	menu.Position = UD(0, x, 0, y)
 end
 
+local NList = {}
 local function notify(o)
 	getRoot()
 	o = o or {}
+	local sig = tostring(o.Title) .. "|" .. tostring(o.Description)
+	for i = #NList, 1, -1 do
+		local n = NList[i]
+		if n.sig == sig or #NList >= 4 then pcall(function() n.wrap:Destroy() end); table.remove(NList, i) end
+	end
 	local dur = o.Duration or 4
 	local col = o.Type == "Error" and T.BAD or (o.Type == "Warn" and T.WARN or (o.Type == "Success" and T.GOOD or T.ACC))
 	local wrap = new("Frame", { Size = UD(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, NotifyHolder)
@@ -192,6 +198,7 @@ local function notify(o)
 		text(body, { Size = UD(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = tostring(o.Description), TextColor3 = T.SUB, TextSize = 11, TextWrapped = true, LayoutOrder = 2 })
 	end
 	local bar = new("Frame", { AnchorPoint = V2(0, 1), Position = UD(0, 0, 1, 0), Size = UD(1, 0, 0, 2), BackgroundColor3 = col, BorderSizePixel = 0, BackgroundTransparency = 0.2 }, card)
+	NList[#NList + 1] = { sig = sig, wrap = wrap }
 	tw(card, 0.4, { Position = UD(0, 0, 0, 0), GroupTransparency = 0 }, Enum.EasingStyle.Back)
 	tw(bar, dur, { Size = UD(0, 0, 0, 2) }, Enum.EasingStyle.Linear)
 	task.delay(dur, function()
@@ -199,6 +206,7 @@ local function notify(o)
 		tw(card, 0.3, { Position = UD(0, 270, 0, 0), GroupTransparency = 1 })
 		task.wait(0.32)
 		pcall(function() wrap:Destroy() end)
+		for i, n in ipairs(NList) do if n.wrap == wrap then table.remove(NList, i) break end end
 	end)
 end
 Melow.Notify = function(_, o) notify(o) end
@@ -1161,7 +1169,8 @@ function Melow:CreateWindow(o)
 	corner(body, 14)
 	win.body = body
 	win.scale = new("UIScale", { Scale = 0.9 }, body)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(C3(24, 19, 38), C3(13, 13, 19)) }, body)
+	local bgf = new("Frame", { Size = UD(1, 0, 1, 0), BackgroundColor3 = T.WHITE, BorderSizePixel = 0 }, body)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(C3(24, 19, 38), C3(13, 13, 19)) }, bgf)
 	local st = stroke(body, T.ACC, 1.2, 0.55)
 	new("UIGradient", { Rotation = 45, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.8), NumberSequenceKeypoint.new(1, 0.2) }) }, st)
 
@@ -1285,7 +1294,8 @@ function Melow:CreateKeySystem(o)
 	local holder = new("Frame", { AnchorPoint = V2(0.5, 0.5), Position = UD(0.5, 0, 0.5, 0), Size = UD(0, KW, 0, KH), BackgroundTransparency = 1, ZIndex = 20 }, root)
 	local card = new("CanvasGroup", { AnchorPoint = V2(0.5, 0.5), Position = UD(0.5, 0, 0.5, 14), Size = UD(1, 0, 1, 0), BackgroundColor3 = T.BG, BorderSizePixel = 0, GroupTransparency = 1 }, holder)
 	corner(card, 16)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(C3(26, 20, 42), C3(13, 13, 19)) }, card)
+	local bgk = new("Frame", { Size = UD(1, 0, 1, 0), BackgroundColor3 = T.WHITE, BorderSizePixel = 0 }, card)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(C3(26, 20, 42), C3(13, 13, 19)) }, bgk)
 	local cs = stroke(card, T.ACC, 1.2, 0.5)
 	new("UIGradient", { Rotation = 45, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.8), NumberSequenceKeypoint.new(1, 0.2) }) }, cs)
 	local sc = new("UIScale", { Scale = math.min(1, (vp.X - 16) / KW) * 0.94 }, card)
@@ -1373,7 +1383,7 @@ function Melow:CreateKeySystem(o)
 		else
 			if user:gsub("%s", "") == "" then setStatus2("Username tidak boleh kosong.", T.BAD)
 			else setStatus2("Key harus " .. minWords .. " kata atau lebih (" .. words(key) .. "/" .. minWords .. ").", T.BAD) end
-			notify({ Title = "Key tidak valid", Description = "Isi minimal " .. minWords .. " kata.", Type = "Error", Duration = 3 })
+			notify({ Title = "Key tidak valid", Description = "Baru " .. words(key) .. " kata, butuh minimal " .. minWords .. ".", Type = "Error", Duration = 3 })
 			task.spawn(shake)
 		end
 	end
