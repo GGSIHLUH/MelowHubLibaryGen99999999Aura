@@ -31,13 +31,13 @@ local DISCORD_CODE = "qEksRD44Sg"
 local TIKTOK = "melow.hub"
 
 local T = {
-	BG = C3(14, 14, 20), SIDE = C3(18, 18, 26), CARD = C3(24, 24, 34), ELEM = C3(34, 34, 48), HOVER = C3(46, 46, 66),
-	STROKE = C3(46, 46, 64), TEXT = C3(236, 236, 246), SUB = C3(140, 140, 164), ACC = C3(139, 92, 246), ACC2 = C3(196, 130, 255),
+	BG = C3(24, 24, 36), SIDE = C3(29, 29, 43), CARD = C3(37, 37, 54), ELEM = C3(50, 50, 72), HOVER = C3(66, 66, 94),
+	STROKE = C3(70, 70, 98), TEXT = C3(246, 246, 255), SUB = C3(176, 176, 204), ACC = C3(139, 92, 246), ACC2 = C3(196, 130, 255),
 	OFF = C3(58, 58, 80), GOOD = C3(86, 222, 142), BAD = C3(255, 92, 112), WARN = C3(255, 200, 90), WHITE = C3(255, 255, 255),
 	AURA1 = C3(140, 212, 255), AURA2 = C3(196, 160, 255), AURA3 = C3(255, 166, 218),
 }
 
-local Melow = { Version = "1.0.0", Flags = {}, Windows = {}, User = nil }
+local Melow = { Version = "1.0.1", Flags = {}, Windows = {}, User = nil }
 local Conns = {}
 local Root, Overlay, NotifyHolder, BlurFx
 local blurCount = 0
@@ -1170,7 +1170,7 @@ function Melow:CreateWindow(o)
 	win.body = body
 	win.scale = new("UIScale", { Scale = 0.9 }, body)
 	local bgf = new("Frame", { Size = UD(1, 0, 1, 0), BackgroundColor3 = T.WHITE, BorderSizePixel = 0 }, body)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(C3(24, 19, 38), C3(13, 13, 19)) }, bgf)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(C3(52, 40, 88), C3(26, 26, 38)) }, bgf)
 	local st = stroke(body, T.ACC, 1.2, 0.55)
 	new("UIGradient", { Rotation = 45, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.8), NumberSequenceKeypoint.new(1, 0.2) }) }, st)
 
@@ -1295,7 +1295,7 @@ function Melow:CreateKeySystem(o)
 	local card = new("CanvasGroup", { AnchorPoint = V2(0.5, 0.5), Position = UD(0.5, 0, 0.5, 14), Size = UD(1, 0, 1, 0), BackgroundColor3 = T.BG, BorderSizePixel = 0, GroupTransparency = 1 }, holder)
 	corner(card, 16)
 	local bgk = new("Frame", { Size = UD(1, 0, 1, 0), BackgroundColor3 = T.WHITE, BorderSizePixel = 0 }, card)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(C3(26, 20, 42), C3(13, 13, 19)) }, bgk)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(C3(52, 40, 88), C3(26, 26, 38)) }, bgk)
 	local cs = stroke(card, T.ACC, 1.2, 0.5)
 	new("UIGradient", { Rotation = 45, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.8), NumberSequenceKeypoint.new(1, 0.2) }) }, cs)
 	local sc = new("UIScale", { Scale = math.min(1, (vp.X - 16) / KW) * 0.94 }, card)
@@ -1476,6 +1476,7 @@ function Melow:CreateKeySystem(o)
 	return ks
 end
 
+print("[Melow] Library v" .. Melow.Version)
 env.__MelowLibCleanup = function()
 	for _, c in ipairs(Conns) do pcall(function() c:Disconnect() end) end
 	for _, w in ipairs(Melow.Windows) do pcall(function() w:Destroy() end) end
